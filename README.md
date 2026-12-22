@@ -1,6 +1,6 @@
 # RemindMe
 
-RemindMe is a lightweight personal reminders app: capture what someone asked you to remember, choose when to be nudged, and manage the list in one place. It includes a Swift Package for the reminder experience and a small SwiftUI iOS host app.
+RemindMe is a lightweight personal reminders app: capture what someone asked you to remember, choose when to be nudged, and manage the list in one place. It includes a Swift Package for the reminder experience and a small SwiftUI iOS host app. I built it because my wife likes to ask me to remind her of random things. 
 
 ## Included
 
