@@ -47,7 +47,7 @@
 		};
 		000000000000000000000004 /* RemindMeApp */ = {
 			isa = PBXGroup;
-			path = RemindMeApp;
+			path = "../RemindMeApp";
 			sourceTree = "<group>";
 			children = (
 				000000000000000000000005 /* RemindMeApp.swift */,
@@ -224,7 +224,7 @@
 /* Begin XCLocalSwiftPackageReference section */
 		000000000000000000000014 /* XCLocalSwiftPackageReference "." */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ".";
+			relativePath = "..";
 		};
 /* End XCLocalSwiftPackageReference section */
 

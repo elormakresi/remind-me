@@ -13,7 +13,7 @@ RemindMe is a lightweight personal reminders app: capture what someone asked you
 
 ## Run on your iPhone
 
-1. Open `RemindMeApp.xcodeproj` in Xcode.
+1. Open `iOS/RemindMeApp.xcodeproj` in Xcode.
 2. Select the **RemindMeApp** target, open **Signing & Capabilities**, turn on **Automatically manage signing**, and select your Apple development team. A free Personal Team is sufficient for installing on your own phone; App Store distribution is not configured.
 3. Change the target's **Bundle Identifier** from `com.example.remindme` to a unique reverse-DNS identifier, such as `com.yourname.remindme`.
 4. Connect and unlock your iPhone, trust the Mac if prompted, and enable Developer Mode on the iPhone if iOS asks.
@@ -29,9 +29,9 @@ The Xcode project references the package in this repository using a local packag
 swift test
 swift build --triple arm64-apple-ios16.0
 swift build --triple arm64-apple-ios16.0-simulator
-xcodebuild -project RemindMeApp.xcodeproj -scheme RemindMeApp \
+xcodebuild -project iOS/RemindMeApp.xcodeproj -scheme RemindMeApp \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-xcodebuild -project RemindMeApp.xcodeproj -scheme RemindMeApp \
+xcodebuild -project iOS/RemindMeApp.xcodeproj -scheme RemindMeApp \
   -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
