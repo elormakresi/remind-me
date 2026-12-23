@@ -97,7 +97,7 @@ public struct ReminderListView: View {
                     }
                 }
             }
-            .navigationTitle("Reminders")
+            .navigationTitle("Reminders for My Wife")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
