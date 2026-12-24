@@ -9,12 +9,14 @@
 		00000000000000000000000C /* RemindMeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000005 /* RemindMeApp.swift */; };
 		00000000000000000000000D /* RemindMeAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000006 /* RemindMeAppDelegate.swift */; };
 		00000000000000000000000E /* RemindMe in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000015 /* RemindMe */; };
+		00000000000000000000001A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000019 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		000000000000000000000005 /* RemindMeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindMeApp.swift; sourceTree = "<group>"; };
 		000000000000000000000006 /* RemindMeAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindMeAppDelegate.swift; sourceTree = "<group>"; };
 		000000000000000000000007 /* RemindMeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RemindMeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000019 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +54,7 @@
 			children = (
 				000000000000000000000005 /* RemindMeApp.swift */,
 				000000000000000000000006 /* RemindMeAppDelegate.swift */,
+				000000000000000000000019 /* Assets.xcassets */,
 			);
 		};
 /* End PBXGroup section */
@@ -114,7 +117,9 @@
 		00000000000000000000000B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+				00000000000000000000001A /* Assets.xcassets in Resources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -137,6 +142,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = RemindMe;
@@ -160,6 +166,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = RemindMe;

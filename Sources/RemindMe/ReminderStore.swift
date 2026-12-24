@@ -78,10 +78,15 @@ public final class ReminderStore: ObservableObject {
         do {
             if reminder.isCompleted {
                 try await notifications.cancel(id: reminder.id)
+                notificationIssues[reminder.id] = nil
             } else {
-                try await notifications.schedule(reminder)
+                let result = try await notifications.schedule(reminder)
+                for evictedReminderID in result.evictedReminderIDs {
+                    notificationIssues[evictedReminderID] =
+                        "iOS's 64-pending-notification limit shortened this reminder's queued follow-ups."
+                }
+                notificationIssues[reminder.id] = result.warning
             }
-            notificationIssues[reminder.id] = nil
         } catch {
             notificationIssues[reminder.id] = error.localizedDescription
         }
