@@ -6,7 +6,6 @@ public struct Reminder: Codable, Equatable, Identifiable {
     public var note: String
     public var dueAt: Date
     public var isCompleted: Bool
-    public var repeatsUntilCompleted: Bool
     public var repeatInterval: ReminderRepeatInterval
     public let createdAt: Date
 
@@ -16,7 +15,6 @@ public struct Reminder: Codable, Equatable, Identifiable {
         note: String = "",
         dueAt: Date,
         isCompleted: Bool = false,
-        repeatsUntilCompleted: Bool = true,
         repeatInterval: ReminderRepeatInterval = .fifteenMinutes,
         createdAt: Date = Date()
     ) {
@@ -25,7 +23,6 @@ public struct Reminder: Codable, Equatable, Identifiable {
         self.note = note
         self.dueAt = dueAt
         self.isCompleted = isCompleted
-        self.repeatsUntilCompleted = repeatsUntilCompleted
         self.repeatInterval = repeatInterval
         self.createdAt = createdAt
     }
@@ -36,7 +33,6 @@ public struct Reminder: Codable, Equatable, Identifiable {
         case note
         case dueAt
         case isCompleted
-        case repeatsUntilCompleted
         case repeatInterval
         case createdAt
     }
@@ -48,10 +44,6 @@ public struct Reminder: Codable, Equatable, Identifiable {
         note = try container.decode(String.self, forKey: .note)
         dueAt = try container.decode(Date.self, forKey: .dueAt)
         isCompleted = try container.decode(Bool.self, forKey: .isCompleted)
-        repeatsUntilCompleted = try container.decodeIfPresent(
-            Bool.self,
-            forKey: .repeatsUntilCompleted
-        ) ?? true
         repeatInterval = try container.decodeIfPresent(
             ReminderRepeatInterval.self,
             forKey: .repeatInterval

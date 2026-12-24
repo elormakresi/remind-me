@@ -15,7 +15,6 @@ final class ReminderPersistenceTests: XCTestCase {
             title: "Call home",
             note: "Ask about Sunday",
             dueAt: Date(timeIntervalSince1970: 1_800_000_000),
-            repeatsUntilCompleted: false,
             repeatInterval: .oneHour
         )
         try persistence.save([reminder])
@@ -23,7 +22,7 @@ final class ReminderPersistenceTests: XCTestCase {
         XCTAssertEqual(try persistence.load(), [reminder])
     }
 
-    func testLegacyReminderDefaultsToRepeatingEveryFifteenMinutes() throws {
+    func testLegacyReminderDefaultsToFifteenMinuteRepeatInterval() throws {
         let data = Data(
             """
             {
@@ -32,6 +31,7 @@ final class ReminderPersistenceTests: XCTestCase {
               "note": "",
               "dueAt": 0,
               "isCompleted": false,
+              "repeatsUntilCompleted": false,
               "createdAt": 0
             }
             """.utf8
@@ -39,7 +39,6 @@ final class ReminderPersistenceTests: XCTestCase {
 
         let reminder = try JSONDecoder().decode(Reminder.self, from: data)
 
-        XCTAssertTrue(reminder.repeatsUntilCompleted)
         XCTAssertEqual(reminder.repeatInterval, .fifteenMinutes)
     }
 }

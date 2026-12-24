@@ -66,7 +66,7 @@ final class ReminderStoreTests: XCTestCase {
         let persistence = ReminderPersistence(fileURL: directory.appendingPathComponent("Reminders.json"))
         let scheduler = RecordingNotificationScheduler()
         scheduler.scheduleResult = ReminderNotificationScheduleResult(
-            requestedFollowUpCount: 63,
+            requestedFollowUpCount: 3,
             scheduledFollowUpCount: 2
         )
         let store = try ReminderStore(persistence: persistence, notifications: scheduler)
@@ -76,7 +76,7 @@ final class ReminderStoreTests: XCTestCase {
 
         XCTAssertEqual(
             store.notificationIssues[reminder.id],
-            "iOS queued 2 of 63 follow-up notifications because of its 64-pending-notification limit. The queue stops when it runs out."
+            "iOS queued 2 of 3 follow-up notifications because of its 64-pending-notification limit. The queue stops when it runs out."
         )
     }
 
@@ -91,8 +91,8 @@ final class ReminderStoreTests: XCTestCase {
         let newReminder = Reminder(title: "Second", dueAt: Date().addingTimeInterval(7_200))
         try await store.save(existingReminder)
         scheduler.scheduleResult = ReminderNotificationScheduleResult(
-            requestedFollowUpCount: 63,
-            scheduledFollowUpCount: 63,
+            requestedFollowUpCount: 3,
+            scheduledFollowUpCount: 3,
             evictedReminderIDs: [existingReminder.id]
         )
 
@@ -111,8 +111,8 @@ private final class RecordingNotificationScheduler: ReminderNotificationScheduli
     private(set) var cancelledIDs: [UUID] = []
     var shouldFail: Bool
     var scheduleResult = ReminderNotificationScheduleResult(
-        requestedFollowUpCount: 63,
-        scheduledFollowUpCount: 63
+        requestedFollowUpCount: 3,
+        scheduledFollowUpCount: 3
     )
 
     init(shouldFail: Bool = false) {

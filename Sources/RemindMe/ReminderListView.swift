@@ -157,11 +157,9 @@ public struct ReminderListView: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
-                    if reminder.repeatsUntilCompleted && !reminder.isCompleted {
-                        Text("Repeats every \(reminder.repeatInterval.title) until completed (within iOS's queue limit)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("Repeats every \(reminder.repeatInterval.title)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     if let issue = store.notificationIssues[reminder.id] {
                         Text(issue)
                             .font(.caption)
@@ -215,7 +213,6 @@ private struct ReminderEditorView: View {
     @State private var title: String
     @State private var note: String
     @State private var dueAt: Date
-    @State private var repeatsUntilCompleted: Bool
     @State private var repeatInterval: ReminderRepeatInterval
     @State private var isSaving = false
     @State private var errorMessage: String?
@@ -226,7 +223,6 @@ private struct ReminderEditorView: View {
         _title = State(initialValue: reminder?.title ?? "")
         _note = State(initialValue: reminder?.note ?? "")
         _dueAt = State(initialValue: reminder?.dueAt ?? ReminderTimePreset.inOneHour.date())
-        _repeatsUntilCompleted = State(initialValue: reminder?.repeatsUntilCompleted ?? true)
         _repeatInterval = State(initialValue: reminder?.repeatInterval ?? .fifteenMinutes)
     }
 
@@ -259,17 +255,14 @@ private struct ReminderEditorView: View {
                 }
 
                 Section("Follow-up notifications") {
-                    Toggle("Repeat until completed", isOn: $repeatsUntilCompleted)
-                    if repeatsUntilCompleted {
-                        Picker("Repeat every", selection: $repeatInterval) {
-                            ForEach(ReminderRepeatInterval.allCases) { interval in
-                                Text(interval.title).tag(interval)
-                            }
+                    Picker("Repeat every", selection: $repeatInterval) {
+                        ForEach(ReminderRepeatInterval.allCases) { interval in
+                            Text(interval.title).tag(interval)
                         }
-                        Text("Queues up to 63 follow-ups per reminder (fewer if other reminders use iOS's 64-notification pending limit). Follow-ups stop when the queue runs out or you mark the reminder complete. iOS can delay or suppress delivery.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
                     }
+                    Text("On iOS 26+, after alarm authorization, the app sends the due alert and three follow-ups, then schedules an AlarmKit alarm. If AlarmKit is unavailable or not authorized, it uses local notification follow-ups (up to iOS's 64-pending-notification limit).")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
 
                 if let errorMessage {
@@ -299,7 +292,6 @@ private struct ReminderEditorView: View {
         updated.title = title
         updated.note = note
         updated.dueAt = dueAt
-        updated.repeatsUntilCompleted = repeatsUntilCompleted
         updated.repeatInterval = repeatInterval
         Task {
             do {

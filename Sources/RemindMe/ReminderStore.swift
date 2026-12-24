@@ -23,7 +23,7 @@ public final class ReminderStore: ObservableObject {
     }
 
     public convenience init(persistence: ReminderPersistence) throws {
-        try self.init(persistence: persistence, notifications: LocalReminderNotifications())
+        try self.init(persistence: persistence, notifications: PlatformReminderNotifications())
     }
 
     public static func makeDefault() throws -> ReminderStore {

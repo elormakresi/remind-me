@@ -7,7 +7,7 @@ RemindMe is a lightweight personal reminders app: capture what someone asked you
 - A reminder list with upcoming and completed sections, plus create, edit, delete, complete, and one-hour snooze actions.
 - Quick-add time choices for later today, tomorrow morning, and next week.
 - Local JSON persistence and configurable follow-up notifications for active reminders.
-- Notification permission is requested when the first reminder is saved; declined permission or scheduling errors are surfaced in the UI without discarding the reminder.
+- Notification and AlarmKit permission are requested when the first reminder is saved; denied permission or scheduling errors are surfaced in the UI without discarding the reminder.
 - A SwiftUI iOS host app with a custom app icon that opens the reminder list and shows local notifications while the app is foregrounded.
 - Focused tests for reminder values, persistence, and notification scheduling outcomes.
 
@@ -41,6 +41,6 @@ The Swift package itself can also be added to other iOS apps as a local dependen
 
 ## Notification timing and delivery
 
-The app schedules calendar-based **local** notifications on the device, so no network connection is needed after scheduling. Each reminder can queue follow-ups every 5, 15, or 30 minutes, or every hour (15 minutes by default); marking it complete cancels the queued alerts. iOS allows at most 64 pending notifications for an app, so a reminder gets at most 63 follow-ups and may get fewer when other alerts use the queue. Once its queued alerts run out, edit the reminder and choose a future due time to start a fresh queue. These are notifications, not a guaranteed alarm. iOS must authorize notifications, and users can change that permission at any time.
+The app schedules calendar-based **local** notifications on the device, so no network connection is needed after scheduling. Each reminder sends an initial due notification and three follow-ups every 5, 15, or 30 minutes, or every hour (15 minutes by default). On iOS 26 and later, after AlarmKit authorization, an AlarmKit alarm is scheduled after those follow-ups; marking the reminder complete cancels its pending notifications and stops/cancels its AlarmKit alarm. If AlarmKit is unavailable or denied, local notifications continue as a compatibility fallback. iOS allows at most 64 pending notifications for an app, so the fallback can queue up to 63 follow-ups and may queue fewer when other alerts use the limit. AlarmKit can present its own alarm UI and may override Focus or silent mode; authorization is still required. iOS manages delivery, so reminders should not be used as safety-critical alarms.
 
 The selected date and time are a requested delivery time, not an exact-time guarantee. iOS controls notification scheduling, presentation, and delivery and may delay or suppress an alert because of device state, Focus, notification settings, power management, or other system policy. Local notifications are not a substitute for an alarm or other safety-critical alert. iOS also limits the number of pending local notifications; keep active reminders manageable and check notification authorization in Settings if an alert does not appear.

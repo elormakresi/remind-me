@@ -11,20 +11,28 @@ public struct ReminderNotificationScheduleResult: Equatable {
     public let requestedFollowUpCount: Int
     public let scheduledFollowUpCount: Int
     public let evictedReminderIDs: [UUID]
+    public let deliveryWarning: String?
 
     public init(
         requestedFollowUpCount: Int,
         scheduledFollowUpCount: Int,
-        evictedReminderIDs: [UUID] = []
+        evictedReminderIDs: [UUID] = [],
+        deliveryWarning: String? = nil
     ) {
         self.requestedFollowUpCount = requestedFollowUpCount
         self.scheduledFollowUpCount = scheduledFollowUpCount
         self.evictedReminderIDs = evictedReminderIDs
+        self.deliveryWarning = deliveryWarning
     }
 
     public var warning: String? {
-        guard scheduledFollowUpCount < requestedFollowUpCount else { return nil }
-        return "iOS queued \(scheduledFollowUpCount) of \(requestedFollowUpCount) follow-up notifications because of its 64-pending-notification limit. The queue stops when it runs out."
+        var warnings = deliveryWarning.map { [$0] } ?? []
+        if scheduledFollowUpCount < requestedFollowUpCount {
+            warnings.append(
+                "iOS queued \(scheduledFollowUpCount) of \(requestedFollowUpCount) follow-up notifications because of its 64-pending-notification limit. The queue stops when it runs out."
+            )
+        }
+        return warnings.isEmpty ? nil : warnings.joined(separator: " ")
     }
 }
 
@@ -46,6 +54,7 @@ public enum ReminderNotificationError: LocalizedError {
 }
 
 enum ReminderNotificationPlan {
+    static let defaultFollowUpCount = 3
     static let maximumFollowUpCount = 63
 
     static func followUpDates(
@@ -53,7 +62,7 @@ enum ReminderNotificationPlan {
         count: Int,
         calendar: Calendar = .current
     ) -> [Date] {
-        guard reminder.repeatsUntilCompleted, count > 0 else { return [] }
+        guard count > 0 else { return [] }
         let boundedCount = min(count, maximumFollowUpCount)
         return (1...boundedCount).compactMap { index in
             calendar.date(
@@ -62,6 +71,21 @@ enum ReminderNotificationPlan {
                 to: reminder.dueAt
             )
         }
+    }
+
+    static func escalationDate(
+        for reminder: Reminder,
+        after followUpCount: Int,
+        calendar: Calendar = .current
+    ) -> Date {
+        let intervalCount = followUpCount + 1
+        return calendar.date(
+            byAdding: .minute,
+            value: reminder.repeatInterval.rawValue * intervalCount,
+            to: reminder.dueAt
+        ) ?? reminder.dueAt.addingTimeInterval(
+            TimeInterval(reminder.repeatInterval.rawValue * intervalCount * 60)
+        )
     }
 }
 
@@ -75,6 +99,13 @@ public final class LocalReminderNotifications: ReminderNotificationScheduling {
     }
 
     public func schedule(_ reminder: Reminder) async throws -> ReminderNotificationScheduleResult {
+        try await schedule(reminder, followUpCountLimit: ReminderNotificationPlan.maximumFollowUpCount)
+    }
+
+    func schedule(
+        _ reminder: Reminder,
+        followUpCountLimit: Int
+    ) async throws -> ReminderNotificationScheduleResult {
         guard reminder.dueAt > Date() else {
             throw ReminderNotificationError.invalidDate
         }
@@ -125,9 +156,10 @@ public final class LocalReminderNotifications: ReminderNotificationScheduling {
             date: reminder.dueAt
         ))
 
-        let requestedFollowUpCount = reminder.repeatsUntilCompleted
-            ? ReminderNotificationPlan.maximumFollowUpCount
-            : 0
+        let requestedFollowUpCount = min(
+            max(followUpCountLimit, 0),
+            ReminderNotificationPlan.maximumFollowUpCount
+        )
         let availableSlots = max(0, Self.maximumPendingNotificationCount - pending.count - 1)
         let scheduledFollowUpCount = min(requestedFollowUpCount, availableSlots)
         let followUpDates = ReminderNotificationPlan.followUpDates(
