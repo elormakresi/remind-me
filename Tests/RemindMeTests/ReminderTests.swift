@@ -28,4 +28,28 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(calendar.component(.day, from: nextWeek), 29)
         XCTAssertEqual(calendar.component(.hour, from: nextWeek), 9)
     }
+
+    func testFollowUpDatesUseSelectedIntervalAndRespectSystemLimit() {
+        let dueAt = Date(timeIntervalSince1970: 1_800_000_000)
+        let reminder = Reminder(
+            title: "Send the note",
+            dueAt: dueAt,
+            repeatInterval: .thirtyMinutes
+        )
+
+        let dates = ReminderNotificationPlan.followUpDates(for: reminder, count: 2)
+
+        XCTAssertEqual(dates, [
+            dueAt.addingTimeInterval(1_800),
+            dueAt.addingTimeInterval(3_600)
+        ])
+
+        let maximumDates = ReminderNotificationPlan.followUpDates(for: reminder, count: 100)
+        XCTAssertEqual(maximumDates.count, ReminderNotificationPlan.maximumFollowUpCount)
+        XCTAssertEqual(ReminderNotificationPlan.defaultFollowUpCount, 3)
+        XCTAssertEqual(
+            ReminderNotificationPlan.escalationDate(for: reminder, after: 3),
+            dueAt.addingTimeInterval(7_200)
+        )
+    }
 }

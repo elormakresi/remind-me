@@ -157,6 +157,9 @@ public struct ReminderListView: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
+                    Text("Repeats every \(reminder.repeatInterval.title)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     if let issue = store.notificationIssues[reminder.id] {
                         Text(issue)
                             .font(.caption)
@@ -210,6 +213,7 @@ private struct ReminderEditorView: View {
     @State private var title: String
     @State private var note: String
     @State private var dueAt: Date
+    @State private var repeatInterval: ReminderRepeatInterval
     @State private var isSaving = false
     @State private var errorMessage: String?
 
@@ -219,6 +223,7 @@ private struct ReminderEditorView: View {
         _title = State(initialValue: reminder?.title ?? "")
         _note = State(initialValue: reminder?.note ?? "")
         _dueAt = State(initialValue: reminder?.dueAt ?? ReminderTimePreset.inOneHour.date())
+        _repeatInterval = State(initialValue: reminder?.repeatInterval ?? .fifteenMinutes)
     }
 
     var body: some View {
@@ -249,6 +254,17 @@ private struct ReminderEditorView: View {
                     .buttonStyle(.plain)
                 }
 
+                Section("Follow-up notifications") {
+                    Picker("Repeat every", selection: $repeatInterval) {
+                        ForEach(ReminderRepeatInterval.allCases) { interval in
+                            Text(interval.title).tag(interval)
+                        }
+                    }
+                    Text("On iOS 26+, after alarm authorization, the app sends the due alert and three follow-ups, then schedules an AlarmKit alarm. If AlarmKit is unavailable or not authorized, it uses local notification follow-ups (up to iOS's 64-pending-notification limit).")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 if let errorMessage {
                     Section {
                         Text(errorMessage)
@@ -276,6 +292,7 @@ private struct ReminderEditorView: View {
         updated.title = title
         updated.note = note
         updated.dueAt = dueAt
+        updated.repeatInterval = repeatInterval
         Task {
             do {
                 try await store.save(updated)
